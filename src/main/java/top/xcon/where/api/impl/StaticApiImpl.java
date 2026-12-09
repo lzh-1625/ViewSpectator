@@ -11,13 +11,11 @@ import java.io.OutputStream;
 public class StaticApiImpl implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        String path = "";
-        if (exchange.getRequestURI().getPath().isEmpty()) {
-            path = "/templates/index.html";
-        } else {
-            path = "/templates" + exchange.getRequestURI().getPath();
+        String path = exchange.getRequestURI().getPath();
+        if (path.isEmpty() || path.equals("/")) {
+            path = "/index.html";
         }
-        InputStream stream = getClass().getResourceAsStream(path);
+        InputStream stream = getClass().getResourceAsStream("/templates" + path);
         byte[] bytes = toByteArray(stream);
         exchange.sendResponseHeaders(200, 0);
         OutputStream os = exchange.getResponseBody();

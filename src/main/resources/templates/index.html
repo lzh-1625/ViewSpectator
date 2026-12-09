@@ -1,206 +1,208 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Player View</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        /* 全屏样式 */
-        .fullscreen {
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100vw;
-          height: 100vh;
-          background-color: rgba(0, 0, 0, 0.9);
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          z-index: 1000;
-        }
-
-        .fullscreen img {
-          max-width: 100%;
-          max-height: 100%;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>玩家观测台 · ViewSpectator</title>
+<style>
+:root { color-scheme:dark; --bg:#101917; --card:#192421; --line:#35443e; --mint:#acebb6; --muted:#adc0b5; }
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body { margin:0; background:var(--bg); color:#edf4ee; font:15px/1.55 "DM Sans",system-ui,sans-serif }
+header { border-bottom:1px solid var(--line) }
+.wrap { width:min(1280px,92%); margin:auto }
+.bar,.row { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.bar { min-height:70px }
+.brand { display:flex; align-items:center; gap:12px; font-size:20px; letter-spacing:-.7px; font-weight:750 }
+.mark { width:31px; height:31px; display:grid; place-items:center; background:var(--mint); color:#172a1c; border-radius:8px }
+.mark::before { content:""; width:17px; height:12px; border:2px solid; background:radial-gradient(circle,currentColor 3px,transparent 4px); border-radius:4px }
+#connection { font-size:13px; color:var(--muted) }
+#connection::before { content:""; display:inline-block; background:#84968b; width:8px; height:8px; border-radius:50%; margin-right:8px }
+#connection.online::before { background:var(--mint) }
+main { padding:48px 0 }
+h1,h2,p { margin:0 }
+h1 { font-size:clamp(32px,4vw,52px); line-height:1.2; letter-spacing:-2px; margin-bottom:28px }
+h2 { font-size:19px; letter-spacing:-.5px }
+.layout { display:grid; grid-template-columns:minmax(0,2.4fr) minmax(250px,1fr); gap:20px; align-items:start }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden }
+.heading,.controls,.foot { padding:18px 22px }
+.heading { border-bottom:1px solid var(--line) }
+.caption,label { color:var(--muted); font-size:13px }
+.stage { position:relative; aspect-ratio:16/10; background:#111e1b; display:grid; place-items:center; isolation:isolate }
+canvas,#playerImage { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated }
+#playerImage { object-fit:contain; cursor:zoom-in }
+.empty { z-index:1; text-align:center; color:white; text-shadow:0 2px 6px #102621; padding:18px; background:#13241fe6; border:1px solid #60796b; border-radius:12px }
+.empty strong { display:block; font-size:18px }
+.empty small { color:#c2d5c9 }
+.foot { border-top:1px solid var(--line); flex-wrap:wrap }
+button,input,select { font:inherit; border:1px solid #4b6155; border-radius:8px; color:inherit }
+button { padding:8px 14px; cursor:pointer; background:#27382e; font-weight:600 }
+button:enabled:hover { filter:brightness(1.15) }
+button:disabled,select:disabled { opacity:.5; cursor:default }
+:focus-visible { outline:2px solid var(--mint); outline-offset:3px }
+input,select { width:100%; background:#101b17; padding:11px 12px }
+label { display:block; margin-bottom:7px }
+form button { width:100%; background:var(--mint); color:#17321f; margin-top:12px }
+.controls form { border-bottom:1px solid var(--line); padding-bottom:22px; margin-bottom:22px }
+#feedback { color:var(--muted); margin-top:12px; font-size:13px; overflow-wrap:anywhere }
+#feedback:empty { display:none }
+dialog { border:0; background:#08100e; color:white; padding:0; width:100vw; height:100dvh; max-width:none; max-height:none }
+dialog img { width:100%; height:100%; object-fit:contain; image-rendering:pixelated }
+dialog button { position:absolute; top:16px; right:16px }
+@media(max-width:760px){ main{padding:28px 0}.layout{grid-template-columns:1fr}.heading,.controls,.foot{padding:15px}.bar{min-height:58px}.stage{aspect-ratio:4/3} }
+</style>
 </head>
-<body class="bg-gray-100 flex items-center justify-center h-screen">
-<div class="bg-white p-6 w-3/4 rounded-lg shadow-lg text-center">
-    <h1 class="text-xl font-bold mb-4">Player List Image</h1>
-
-    <!-- Token 输入框 -->
-    <div class="mb-4">
-        <label for="tokenInput" class="block text-gray-700 font-semibold">Enter Token:</label>
-        <input
-                type="text"
-                id="tokenInput"
-                class="mt-2 p-2 border border-gray-300 rounded-md w-full"
-                placeholder="Enter your token"
-        />
-    </div>
-
-    <!-- 选择器 -->
-    <div class="mb-4">
-        <label for="playerSelect" class="block text-gray-700 font-semibold">Choose Player:</label>
-        <select
-                id="playerSelect"
-                class="mt-2 p-2 border border-gray-300 rounded-md w-full"
-        >
-            <option value="" disabled selected>Loading players...</option>
-        </select>
-    </div>
-
-    <!-- 显示图像 -->
-    <div class="mb-4">
-        <img
-                id="playerImage"
-                class="w-full max-w-1/2 h-auto rounded-lg shadow-md mx-auto cursor-pointer"
-                alt="Player Image"
-                onclick="toggleFullscreen()"
-        />
-    </div>
-
-    <!-- 控制按钮 -->
-    <button
-            id="startAutoUpdate"
-            class="mt-4 px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
-    >
-        Start Auto Update
-    </button>
+<body>
+<header><div class="wrap bar"><div class="brand"><span class="mark" aria-hidden="true"></span>ViewSpectator</div><span id="connection" role="status">未连接</span></div></header>
+<main class="wrap">
+<h1>玩家观测台</h1>
+<div class="layout">
+<section class="card">
+<div class="heading row"><h2>视角预览</h2><button id="expand" disabled>全屏查看</button></div>
+<div class="stage">
+<canvas id="landscape" width="256" height="160" aria-hidden="true"></canvas>
+<div class="empty" id="empty"><strong>等待玩家画面</strong><small>连接服务器后选择一名在线玩家</small></div>
+<img id="playerImage" alt="所选玩家的视角" hidden>
 </div>
-
+<div class="foot row"><span id="frameStatus" class="caption" role="status">尚无画面</span><button id="auto" aria-pressed="false" disabled>开启自动刷新</button></div>
+</section>
+<aside class="card"><div class="heading"><h2>观测设置</h2></div>
+<div class="controls"><form id="connect"><label for="token">访问令牌（Token）</label><input id="token" type="password" placeholder="输入服务器 Token" required><button>连接服务器</button></form>
+<label for="players">在线玩家</label><select id="players" disabled><option value="">请先连接服务器</option></select><p id="feedback" role="status"></p>
+</div></aside>
+</div></main>
+<dialog id="viewer" aria-label="玩家视角"><img id="large" alt="玩家全屏视角"><button id="closeViewer">退出全屏</button></dialog>
 <script>
-    let updateInterval;
+const el = id => document.getElementById(id);
+const token = el('token'), players = el('players'), picture = el('playerImage'), auto = el('auto');
+let session = 0, timer, automatic = false, imageUrl = '', frameRequest = 0;
 
-    // Fetch player names
-    async function fetchPlayerNames(token) {
-      try {
-        const response = await fetch("/player/list", {
-          method: "GET",
-          headers: {
-            token: token, // 添加请求头
-          },
-        });
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        const playerNames = await response.json(); // 获取玩家名字列表
-        const select = document.getElementById("playerSelect");
-        select.innerHTML = ""; // 清空现有选项
-
-        // 添加默认提示
-        const defaultOption = document.createElement("option");
-        defaultOption.value = "";
-        defaultOption.text = "Select a Player";
-        select.appendChild(defaultOption);
-
-        // 填充玩家名字选项
-        playerNames.forEach((player) => {
-          const option = document.createElement("option");
-          option.value = player; // 假设每个玩家有 id 字段
-          option.text = player; // 假设每个玩家有 name 字段
-          select.appendChild(option);
-        });
-      } catch (error) {
-        console.error("Error fetching player names:", error);
-      }
+// Draw a stepped mountain landscape for the idle preview.
+const ctx = el('landscape').getContext('2d');
+ctx.fillStyle = '#a4c6a8';
+ctx.fillRect(0,0,256,160);
+ctx.fillStyle = '#e2dfab';
+ctx.fillRect(179,20,17,17);
+function ridge(base, amplitude, phase, color) {
+    ctx.fillStyle = color;
+    for (let x=0; x<256; x+=3) {
+        const y = base + Math.round((Math.sin(x/27+phase) + .45*Math.sin(x/10+phase))*amplitude/3)*3;
+        ctx.fillRect(x,y,3,160-y);
     }
+}
+ridge(69,17,1,'#779d88');
+ridge(90,17,3,'#507d6c');
+ridge(115,13,5,'#355e50');
+function pine(x,y,size) {
+    ctx.fillStyle = '#244939';
+    ctx.fillRect(x-size,y,size*2,size*3);
+    ctx.fillRect(x-size*2,y+size*2,size*4,size*2);
+    ctx.fillRect(x-size*3,y+size*4,size*6,size*2);
+    ctx.fillRect(x-1,y+size*6,3,size*2);
+}
+for (let i=0;i<30;i++) pine((i*47)%256,100+Math.round(Math.sin(i*4)*9),2+i%3);
+ridge(140,7,2,'#203f33');
 
-    // Fetch player image
-    async function fetchPlayerImage(player, token) {
-      try {
-        const response = await fetch(`/picture?player=${player}`, {
-          method: "GET",
-          headers: {
-            token: token, // 添加请求头
-          },
-        });
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-
-        const blob = await response.blob(); // 获取二进制数据
-        const url = URL.createObjectURL(blob); // 创建图像 URL
-        const imageElement = document.getElementById("playerImage");
-        imageElement.src = url; // 设置图像的 src 属性
-      } catch (error) {
-        console.error("Error fetching player image:", error);
-      }
+function stopAuto() {
+    clearTimeout(timer);
+    automatic = false;
+    auto.textContent = '开启自动刷新';
+    auto.setAttribute('aria-pressed','false');
+}
+function clearFrame() {
+    frameRequest++;
+    stopAuto();
+    if (el('viewer').open) el('viewer').close();
+    picture.hidden = true;
+    picture.removeAttribute('src');
+    el('large').removeAttribute('src');
+    URL.revokeObjectURL(imageUrl);
+    imageUrl = '';
+    el('empty').hidden = false;
+    el('expand').disabled = true;
+    el('frameStatus').textContent = '尚无画面';
+}
+function resetConnection() {
+    session++;
+    clearFrame();
+    auto.disabled = players.disabled = true;
+    players.replaceChildren(new Option('请先连接服务器',''));
+    el('connection').textContent = '未连接';
+    el('connection').classList.remove('online');
+    el('feedback').textContent = '';
+}
+async function connect() {
+    resetConnection();
+    const current = session, key = token.value.trim();
+    if (!key) return;
+    el('connection').textContent = '连接中…';
+    try {
+        const response = await fetch('/player/list',{headers:{token:key}});
+        if (!response.ok) throw Error('连接失败，请检查访问令牌');
+        const names = await response.json();
+        if (current !== session) return;
+        players.replaceChildren(new Option(names.length ? '请选择玩家' : '暂无在线玩家',''));
+        for (const name of names) players.add(new Option(name,name));
+        players.disabled = !names.length;
+        el('connection').textContent = '已连接';
+        el('connection').classList.add('online');
+        el('feedback').textContent = names.length + ' 名玩家在线';
+        localStorage.setItem('playerToken',key);
+    } catch (error) {
+        if (current !== session) return;
+        el('connection').textContent = '连接失败';
+        el('feedback').textContent = error.message;
     }
-
-    // 更新图像定时器
-    function startAutoUpdate(player, token) {
-      updateInterval = setInterval(() => {
-        fetchPlayerImage(player, token);
-      }, 500); // 每 5 秒更新一次
+}
+async function refresh() {
+    const request = ++frameRequest;
+    let nextUrl;
+    try {
+        const response = await fetch('/picture?player='+encodeURIComponent(players.value),{headers:{token:token.value.trim()}});
+        if (!response.ok) throw Error();
+        nextUrl = URL.createObjectURL(await response.blob());
+        const frame = new Image();
+        frame.src = nextUrl;
+        await frame.decode();
+        if (request !== frameRequest) return;
+        picture.src = nextUrl;
+        el('large').src = nextUrl;
+        URL.revokeObjectURL(imageUrl);
+        imageUrl = nextUrl;
+        nextUrl = null;
+        picture.hidden = el('expand').disabled = false;
+        el('empty').hidden = true;
+        el('frameStatus').textContent = players.value+' · '+new Date().toLocaleTimeString();
+    } catch {
+        if (request !== frameRequest) return;
+        stopAuto();
+        el('frameStatus').textContent = '画面获取失败，请确认玩家在线后重试';
+    } finally {
+        if (nextUrl) URL.revokeObjectURL(nextUrl);
+        if (request === frameRequest && automatic) timer = setTimeout(refresh,500);
     }
-
-    // 停止自动更新
-    function stopAutoUpdate() {
-      if (updateInterval) {
-        clearInterval(updateInterval);
-      }
+}
+el('connect').onsubmit = event => { event.preventDefault(); connect(); };
+token.oninput = () => { resetConnection(); localStorage.removeItem('playerToken'); };
+players.onchange = () => {
+    clearFrame();
+    auto.disabled = !players.value;
+    if (players.value) {
+        el('frameStatus').textContent = '正在获取画面…';
+        refresh();
     }
-
-    // 切换全屏
-    function toggleFullscreen() {
-      const imgElement = document.getElementById("playerImage");
-      const fullScreenDiv = document.createElement("div");
-      fullScreenDiv.className = "fullscreen";
-      fullScreenDiv.onclick = () => {
-        document.body.removeChild(fullScreenDiv);
-      };
-      const fullScreenImg = document.createElement("img");
-      fullScreenImg.src = imgElement.src;
-      fullScreenDiv.appendChild(fullScreenImg);
-      document.body.appendChild(fullScreenDiv);
-    }
-
-    // 页面加载时初始化
-    document.addEventListener("DOMContentLoaded", () => {
-      const tokenInput = document.getElementById("tokenInput");
-      const playerSelect = document.getElementById("playerSelect");
-
-      // 读取本地存储并设置 token 输入框值
-      const storedToken = localStorage.getItem("playerToken");
-      if (storedToken) {
-        tokenInput.value = storedToken;
-        fetchPlayerNames(storedToken); // 使用 token 获取玩家名字列表
-      }
-
-      // 选择器变化时更新图像
-      playerSelect.addEventListener("change", () => {
-        const player = playerSelect.value;
-        const token = tokenInput.value.trim();
-        if (player && token) {
-          fetchPlayerImage(player, token);
-          stopAutoUpdate(); // 选择新玩家时停止自动更新
-        }
-      });
-
-      // 启动自动更新功能
-      const startButton = document.getElementById("startAutoUpdate");
-      startButton.addEventListener("click", () => {
-        const player = playerSelect.value;
-        const token = tokenInput.value.trim();
-        if (player && token) {
-          startAutoUpdate(player, token); // 启动定时更新
-        } else {
-          alert("Please select a player and enter a valid token.");
-        }
-      });
-
-      // 定时请求玩家名称
-      tokenInput.addEventListener("input", (event) => {
-        const token = event.target.value.trim();
-        localStorage.setItem("playerToken", token); // 保存 token 到本地存储
-        if (token) {
-          fetchPlayerNames(token); // 使用 token 获取玩家名字列表
-        }
-      });
-    });
+};
+auto.onclick = () => {
+    if (automatic) { stopAuto(); return; }
+    automatic = true;
+    auto.textContent = '暂停自动刷新';
+    auto.setAttribute('aria-pressed','true');
+    refresh();
+};
+picture.onclick = el('expand').onclick = () => el('viewer').showModal();
+el('closeViewer').onclick = () => el('viewer').close();
+el('large').onclick = () => el('viewer').close();
+token.value = localStorage.getItem('playerToken') || '';
+if (token.value) connect();
 </script>
-</body>
-</html>
+</body></html>
