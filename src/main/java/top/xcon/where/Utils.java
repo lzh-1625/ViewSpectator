@@ -352,7 +352,7 @@ public class Utils {
         blocksMap.put(Material.BROWN_MUSHROOM, new Color(204, 153, 120));
         blocksMap.put(Material.BUBBLE_CORAL, new Color(165, 29, 165));
         blocksMap.put(Material.BUBBLE_CORAL_FAN, new Color(165, 29, 165));
-        blocksMap.put(Material.CHAIN, new Color(0, 0, 0));
+        blocksMap.put(Material.IRON_CHAIN, new Color(0x333A4A));
         blocksMap.put(Material.CRIMSON_FUNGUS, new Color(115, 4, 8));
         blocksMap.put(Material.CRIMSON_ROOTS, new Color(146, 6, 54));
         blocksMap.put(Material.DARK_OAK_SAPLING, new Color(31, 101, 25));
@@ -488,7 +488,7 @@ public class Utils {
         blocksMap.put(Material.COBBLED_DEEPSLATE, new Color(99, 99, 99)); // 灰色
         blocksMap.put(Material.POLISHED_DEEPSLATE, new Color(25, 25, 25)); // 深灰色
         blocksMap.put(Material.CALCITE, new Color(255, 255, 224)); // 柔和的白色
-        blocksMap.put(Material.TUFF, new Color(139, 126, 107)); // 灰褐色
+        putColors(0x8B7E6B, Material.TUFF, Material.TUFF_SLAB, Material.TUFF_STAIRS, Material.TUFF_WALL); // 灰褐色
         blocksMap.put(Material.DRIPSTONE_BLOCK, new Color(102, 102, 102)); // 灰色
         blocksMap.put(Material.PODZOL, new Color(112, 78, 37)); // 棕色
         blocksMap.put(Material.ROOTED_DIRT, new Color(102, 65, 39)); // 棕色
@@ -755,7 +755,7 @@ public class Utils {
         blocksMap.put(Material.DROPPER, new Color(169, 169, 169));
         blocksMap.put(Material.LECTERN, new Color(204, 153, 102));
         blocksMap.put(Material.TARGET, new Color(255, 0, 0));
-        blocksMap.put(Material.LIGHTNING_ROD, new Color(128, 128, 128));
+        putColors(0x808080, Material.LIGHTNING_ROD, Material.WAXED_LIGHTNING_ROD);
         blocksMap.put(Material.DAYLIGHT_DETECTOR, new Color(255, 255, 204));
         blocksMap.put(Material.SCULK_SENSOR, new Color(100, 100, 100));
         blocksMap.put(Material.TRAPPED_CHEST, new Color(139, 69, 19));
@@ -1417,6 +1417,117 @@ public class Utils {
         blocksMap.put(Material.SKULL_POTTERY_SHERD, new Color(122, 108, 95));
         blocksMap.put(Material.SNORT_POTTERY_SHERD, new Color(130, 120, 95));
         blocksMap.put(Material.PITCHER_CROP, new Color(131, 210, 131));
+        loadColorsThrough1_21_11();
+    }
+
+    private static void loadColorsThrough1_21_11() {
+        // Representative vanilla texture colors. Shapes sharing a texture share an RGB value.
+        putColors(0x726D65, Material.CRAFTER);
+        putColors(0x304453, Material.TRIAL_SPAWNER);
+        putColors(0x33424A, Material.VAULT);
+        putColors(0x52565E, Material.HEAVY_CORE);
+        putColors(0x626864, Material.POLISHED_TUFF, Material.POLISHED_TUFF_SLAB,
+                Material.POLISHED_TUFF_STAIRS, Material.POLISHED_TUFF_WALL);
+        putColors(0x62675F, Material.TUFF_BRICKS, Material.TUFF_BRICK_SLAB,
+                Material.TUFF_BRICK_STAIRS, Material.TUFF_BRICK_WALL);
+        putColors(0x595E57, Material.CHISELED_TUFF);
+        putColors(0x636760, Material.CHISELED_TUFF_BRICKS);
+
+        putColors(0x584E4B, Material.PALE_OAK_LOG, Material.PALE_OAK_WOOD);
+        putColors(0xF6EEED, Material.STRIPPED_PALE_OAK_LOG, Material.STRIPPED_PALE_OAK_WOOD);
+        putColors(0xE4DAD8, Material.PALE_OAK_PLANKS, Material.PALE_OAK_STAIRS, Material.PALE_OAK_SLAB, Material.PALE_OAK_FENCE,
+                Material.PALE_OAK_FENCE_GATE, Material.PALE_OAK_BUTTON, Material.PALE_OAK_PRESSURE_PLATE, Material.PALE_OAK_SIGN,
+                Material.PALE_OAK_WALL_SIGN, Material.PALE_OAK_HANGING_SIGN, Material.PALE_OAK_WALL_HANGING_SIGN);
+        putColors(0xC7BEBD, Material.PALE_OAK_DOOR);
+        putColors(0xE6DCDB, Material.PALE_OAK_TRAPDOOR);
+        putColors(0x757A73, Material.PALE_OAK_LEAVES);
+        putColors(0x6E6A64, Material.PALE_OAK_SAPLING, Material.POTTED_PALE_OAK_SAPLING);
+        putColors(0x6B7069, Material.PALE_MOSS_BLOCK, Material.PALE_MOSS_CARPET);
+        putColors(0x636862, Material.PALE_HANGING_MOSS);
+        putColors(0x52443F, Material.CREAKING_HEART);
+        putColors(0x857D80, Material.OPEN_EYEBLOSSOM, Material.POTTED_OPEN_EYEBLOSSOM);
+        putColors(0x6C6265, Material.CLOSED_EYEBLOSSOM, Material.POTTED_CLOSED_EYEBLOSSOM);
+        putColors(0xD96319, Material.RESIN_BLOCK);
+        putColors(0xDF701B, Material.RESIN_CLUMP);
+        putColors(0xCE5918, Material.RESIN_BRICKS, Material.RESIN_BRICK_SLAB, Material.RESIN_BRICK_STAIRS, Material.RESIN_BRICK_WALL);
+        putColors(0xC95419, Material.CHISELED_RESIN_BRICKS);
+
+        // Bush and leaf litter textures take their tint from the biome.
+        putColors(0x527C41, Material.BUSH);
+        putColors(0x986539, Material.LEAF_LITTER);
+        putColors(0xD27987, Material.CACTUS_FLOWER);
+        putColors(0x58532B, Material.FIREFLY_BUSH);
+        putColors(0xEDD675, Material.WILDFLOWERS);
+        putColors(0xBB9F6C, Material.SHORT_DRY_GRASS);
+        putColors(0xC5AC7B, Material.TALL_DRY_GRASS);
+        putColors(0xBF9E78, Material.TEST_BLOCK);
+        putColors(0x7F7977, Material.TEST_INSTANCE_BLOCK);
+        putColors(0x9E9090, Material.DRIED_GHAST);
+
+        putColors(0x917343, Material.OAK_SHELF);
+        putColors(0x685330, Material.SPRUCE_SHELF);
+        putColors(0xAF9C6A, Material.BIRCH_SHELF);
+        putColors(0x9C7A4A, Material.JUNGLE_SHELF);
+        putColors(0x9C5636, Material.ACACIA_SHELF);
+        putColors(0x423321, Material.DARK_OAK_SHELF);
+        putColors(0x6D2D2A, Material.MANGROVE_SHELF);
+        putColors(0xCB8281, Material.CHERRY_SHELF);
+        putColors(0xE4D9D8, Material.PALE_OAK_SHELF);
+        putColors(0xB6A44C, Material.BAMBOO_SHELF);
+        putColors(0x813453, Material.CRIMSON_SHELF);
+        putColors(0x338D86, Material.WARPED_SHELF);
+
+        putColors(0x756E49, Material.COPPER_TORCH, Material.COPPER_WALL_TORCH);
+        putColors(0xB8654A, Material.CHISELED_COPPER, Material.WAXED_CHISELED_COPPER);
+        putColors(0x9B7765, Material.EXPOSED_CHISELED_COPPER, Material.WAXED_EXPOSED_CHISELED_COPPER);
+        putColors(0x69976F, Material.WEATHERED_CHISELED_COPPER, Material.WAXED_WEATHERED_CHISELED_COPPER);
+        putColors(0x54A284, Material.OXIDIZED_CHISELED_COPPER, Material.WAXED_OXIDIZED_CHISELED_COPPER);
+        putColors(0x9C5739, Material.COPPER_BULB, Material.WAXED_COPPER_BULB);
+        putColors(0x876C5A, Material.EXPOSED_COPPER_BULB, Material.WAXED_EXPOSED_COPPER_BULB);
+        putColors(0x5C7F63, Material.WEATHERED_COPPER_BULB, Material.WAXED_WEATHERED_COPPER_BULB);
+        putColors(0x46846D, Material.OXIDIZED_COPPER_BULB, Material.WAXED_OXIDIZED_COPPER_BULB);
+        putColors(0xC06C4F, Material.COPPER_GRATE, Material.WAXED_COPPER_GRATE);
+        putColors(0xA27E69, Material.EXPOSED_COPPER_GRATE, Material.WAXED_EXPOSED_COPPER_GRATE);
+        putColors(0x6A996F, Material.WEATHERED_COPPER_GRATE, Material.WAXED_WEATHERED_COPPER_GRATE);
+        putColors(0x52A183, Material.OXIDIZED_COPPER_GRATE, Material.WAXED_OXIDIZED_COPPER_GRATE);
+        putColors(0xB5674D, Material.COPPER_DOOR, Material.WAXED_COPPER_DOOR);
+        putColors(0x997664, Material.EXPOSED_COPPER_DOOR, Material.WAXED_EXPOSED_COPPER_DOOR);
+        putColors(0x6B8F66, Material.WEATHERED_COPPER_DOOR, Material.WAXED_WEATHERED_COPPER_DOOR);
+        putColors(0x50997F, Material.OXIDIZED_COPPER_DOOR, Material.WAXED_OXIDIZED_COPPER_DOOR);
+        putColors(0xBF6A50, Material.COPPER_TRAPDOOR, Material.WAXED_COPPER_TRAPDOOR);
+        putColors(0xA17D69, Material.EXPOSED_COPPER_TRAPDOOR, Material.WAXED_EXPOSED_COPPER_TRAPDOOR);
+        putColors(0x6D996E, Material.WEATHERED_COPPER_TRAPDOOR, Material.WAXED_WEATHERED_COPPER_TRAPDOOR);
+        putColors(0x54A184, Material.OXIDIZED_COPPER_TRAPDOOR, Material.WAXED_OXIDIZED_COPPER_TRAPDOOR);
+        putColors(0x9C5137, Material.COPPER_BARS, Material.WAXED_COPPER_BARS);
+        putColors(0x866C59, Material.EXPOSED_COPPER_BARS, Material.WAXED_EXPOSED_COPPER_BARS);
+        putColors(0x557B5E, Material.WEATHERED_COPPER_BARS, Material.WAXED_WEATHERED_COPPER_BARS);
+        putColors(0x407B65, Material.OXIDIZED_COPPER_BARS, Material.WAXED_OXIDIZED_COPPER_BARS);
+        putColors(0x984F37, Material.COPPER_CHAIN, Material.WAXED_COPPER_CHAIN);
+        putColors(0x7E6654, Material.EXPOSED_COPPER_CHAIN, Material.WAXED_EXPOSED_COPPER_CHAIN);
+        putColors(0x496D5C, Material.WEATHERED_COPPER_CHAIN, Material.WAXED_WEATHERED_COPPER_CHAIN);
+        putColors(0x3E7663, Material.OXIDIZED_COPPER_CHAIN, Material.WAXED_OXIDIZED_COPPER_CHAIN);
+        putColors(0x9E6C4C, Material.COPPER_LANTERN, Material.WAXED_COPPER_LANTERN);
+        putColors(0x948369, Material.EXPOSED_COPPER_LANTERN, Material.WAXED_EXPOSED_COPPER_LANTERN);
+        putColors(0x608664, Material.WEATHERED_COPPER_LANTERN, Material.WAXED_WEATHERED_COPPER_LANTERN);
+        putColors(0x4E8B6F, Material.OXIDIZED_COPPER_LANTERN, Material.WAXED_OXIDIZED_COPPER_LANTERN);
+        putColors(0xA75C44, Material.COPPER_CHEST, Material.WAXED_COPPER_CHEST);
+        putColors(0x916F5E, Material.EXPOSED_COPPER_CHEST, Material.WAXED_EXPOSED_COPPER_CHEST);
+        putColors(0x618560, Material.WEATHERED_COPPER_CHEST, Material.WAXED_WEATHERED_COPPER_CHEST);
+        putColors(0x498C75, Material.OXIDIZED_COPPER_CHEST, Material.WAXED_OXIDIZED_COPPER_CHEST);
+        putColors(0xAB5C43, Material.COPPER_GOLEM_STATUE, Material.WAXED_COPPER_GOLEM_STATUE);
+        putColors(0x917160, Material.EXPOSED_COPPER_GOLEM_STATUE, Material.WAXED_EXPOSED_COPPER_GOLEM_STATUE);
+        putColors(0x618566, Material.WEATHERED_COPPER_GOLEM_STATUE, Material.WAXED_WEATHERED_COPPER_GOLEM_STATUE);
+        putColors(0x4D9378, Material.OXIDIZED_COPPER_GOLEM_STATUE, Material.WAXED_OXIDIZED_COPPER_GOLEM_STATUE);
+        putColors(0x9F7868, Material.EXPOSED_LIGHTNING_ROD, Material.WAXED_EXPOSED_LIGHTNING_ROD);
+        putColors(0x618E69, Material.WEATHERED_LIGHTNING_ROD, Material.WAXED_WEATHERED_LIGHTNING_ROD);
+        putColors(0x4F9A80, Material.OXIDIZED_LIGHTNING_ROD, Material.WAXED_OXIDIZED_LIGHTNING_ROD);
+    }
+
+    private static void putColors(int rgb, Material... materials) {
+        Color color = new Color(rgb);
+        for (Material material : materials) {
+            blocksMap.put(material, color);
+        }
     }
 
     public static Color getColorFromType(Block block, double[] dye) {

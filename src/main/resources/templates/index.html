@@ -44,6 +44,7 @@ input,select { width:100%; background:#101b17; padding:11px 12px }
 label { display:block; margin-bottom:7px }
 form button { width:100%; background:var(--mint); color:#17321f; margin-top:12px }
 .controls form { border-bottom:1px solid var(--line); padding-bottom:22px; margin-bottom:22px }
+.controls label[for="refreshInterval"] { margin-top:16px }
 #feedback { color:var(--muted); margin-top:12px; font-size:13px; overflow-wrap:anywhere }
 #feedback:empty { display:none }
 dialog { border:0; background:#08100e; color:white; padding:0; width:100vw; height:100dvh; max-width:none; max-height:none }
@@ -69,12 +70,22 @@ dialog button { position:absolute; top:16px; right:16px }
 <aside class="card"><div class="heading"><h2>观测设置</h2></div>
 <div class="controls"><form id="connect"><label for="token">访问令牌（Token）</label><input id="token" type="password" placeholder="输入服务器 Token" required><button>连接服务器</button></form>
 <label for="players">在线玩家</label><select id="players" disabled><option value="">请先连接服务器</option></select><p id="feedback" role="status"></p>
+<label for="refreshInterval">自动刷新间隔</label>
+<select id="refreshInterval">
+    <option value="500" selected>0.5 秒</option>
+    <option value="1000">1 秒</option>
+    <option value="2000">2 秒</option>
+    <option value="5000">5 秒</option>
+    <option value="10000">10 秒</option>
+    <option value="30000">30 秒</option>
+</select>
 </div></aside>
 </div></main>
 <dialog id="viewer" aria-label="玩家视角"><img id="large" alt="玩家全屏视角"><button id="closeViewer">退出全屏</button></dialog>
 <script>
 const el = id => document.getElementById(id);
 const token = el('token'), players = el('players'), picture = el('playerImage'), auto = el('auto');
+const refreshInterval = el('refreshInterval');
 let session = 0, timer, automatic = false, imageUrl = '', frameRequest = 0;
 
 // Draw a stepped mountain landscape for the idle preview.
@@ -103,8 +114,16 @@ function pine(x,y,size) {
 for (let i=0;i<30;i++) pine((i*47)%256,100+Math.round(Math.sin(i*4)*9),2+i%3);
 ridge(140,7,2,'#203f33');
 
+function scheduleRefresh() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+        timer = undefined;
+        refresh();
+    }, Number(refreshInterval.value));
+}
 function stopAuto() {
     clearTimeout(timer);
+    timer = undefined;
     automatic = false;
     auto.textContent = '开启自动刷新';
     auto.setAttribute('aria-pressed','false');
@@ -179,10 +198,11 @@ async function refresh() {
         el('frameStatus').textContent = '画面获取失败，请确认玩家在线后重试';
     } finally {
         if (nextUrl) URL.revokeObjectURL(nextUrl);
-        if (request === frameRequest && automatic) timer = setTimeout(refresh,500);
+        if (request === frameRequest && automatic) scheduleRefresh();
     }
 }
 el('connect').onsubmit = event => { event.preventDefault(); connect(); };
+refreshInterval.onchange = () => { if (timer !== undefined) scheduleRefresh(); };
 token.oninput = () => { resetConnection(); localStorage.removeItem('playerToken'); };
 players.onchange = () => {
     clearFrame();

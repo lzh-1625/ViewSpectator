@@ -7,7 +7,7 @@ ViewSpectator 是一个 Bukkit 插件，能够捕捉玩家的视角并将其绘�
 
 
 ## 安装指南
-插件目前支持1.20.6+
+插件面向 Paper 1.21.11，使用 Java 21。
 1. 将 `ViewSpectator.jar` 文件放入服务器的 `plugins` 文件夹中。
 2. 启动服务器，插件会自动生成初始配置文件。
 3. 配置 `config.yml` 文件中的参数（可选）。
